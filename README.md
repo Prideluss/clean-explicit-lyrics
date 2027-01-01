@@ -23,7 +23,7 @@
 | **🎙️ Transcription that copes with music** | `medium.en` default (small.en for fast drafts), no-conditioning pitfalls avoided, a recovery pass that re-hears merged/repeated hooks, and a de-loop guard for synth intros. First-run model download shows honest progress messages. |
 | **📥 File or YouTube link** | Drop in MP3/WAV/FLAC/M4A/OGG, or paste a YouTube link (browser-cookie fallback handles YouTube's bot checks; see Troubleshooting in README notes). |
 | **⬇ Export** | Cleaned MP3 (320 kbps, cover art embedded when attached) or WAV. Long muted lines get a quiet reversed fill so there's no dead hole; single words are clean cuts over the beat. |
-| **🔒 Private by design** | Binds only to `127.0.0.1`. Audio, projects, lists, and covers never leave your PC. `.gitignore` keeps personal data out of git history. |
+| **🔒 Private by design** | Runs only on your PC (`127.0.0.1`) — no account, no cloud. Your audio, projects, word lists, and covers never leave your computer. |
 
 ## How it works
 
@@ -55,7 +55,7 @@
 ## Privacy & safety
 
 - 100% local: audio, projects, word lists, and cover art stay in this folder on your PC. Nothing is uploaded anywhere.
-- `.gitignore` excludes all personal data (projects, stems, uploads, outputs, covers, logs, `mylists.json`, `.env`). Never commit those folders.
+- Your songs, projects, word lists, and covers are stored only in this folder on your PC — the app never uploads them anywhere. (If you fork or modify the code, keep your personal folders out of version control — see `.gitignore`.)
 - The server binds only to `127.0.0.1` (your PC), not the network.
 
 ## Keyboard shortcuts
