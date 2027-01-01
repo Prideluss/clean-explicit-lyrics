@@ -21,7 +21,7 @@
 | **🖼️ Cover art** | Attach a picture to a song; it's embedded into the exported MP3 (shows in Spotify desktop / local players) and thumbnailed in your library. |
 | **💾 Saved projects** | Everything auto-saves as you edit. Reopen songs anytime from the collapsed, searchable library at the bottom of the page. |
 | **🎙️ Transcription that copes with music** | `medium.en` default (small.en for fast drafts), no-conditioning pitfalls avoided, a recovery pass that re-hears merged/repeated hooks, and a de-loop guard for synth intros. First-run model download shows honest progress messages. |
-| **📥 File or YouTube link** | Drop in MP3/WAV/FLAC/M4A/OGG, or paste a YouTube link (browser-cookie fallback handles YouTube's bot checks; see Troubleshooting in README notes). |
+| **📥 File or YouTube link** | Drop in MP3/WAV/FLAC/M4A/OGG, or paste a YouTube link (sign-in fallback handles YouTube's bot checks — see Troubleshooting below). |
 | **⬇ Export** | Cleaned MP3 (320 kbps, cover art embedded when attached) or WAV. Long muted lines get a quiet reversed fill so there's no dead hole; single words are clean cuts over the beat. |
 | **🔒 Private by design** | Runs only on your PC (`127.0.0.1`) — no account, no cloud. Your audio, projects, word lists, and covers never leave your computer. |
 
@@ -64,6 +64,14 @@
 - **Mouse-wheel on waveform** — zoom at cursor · **Shift-drag / middle-drag** — pan when zoomed
 - **Click a timestamp** — seek there · **Shift-click a word** — extend phrase selection
 
+## Troubleshooting
+
+- **“Confirm you’re not a bot” / age-restricted YouTube links:** YouTube sometimes refuses downloads without a signed-in session. Fully close Chrome/Edge/Brave (and Firefox), sign in to YouTube in Firefox, close Firefox, then try the link again — or download the MP3 and upload the audio file. Fully closing the browser matters: cookie files can’t be read while it’s running.
+- **First transcription seems stuck:** the first run downloads the Whisper model (~1.5 GB for `medium.en`). It now shows progress messages — give it a few minutes on a first run.
+- **“Ultimate Vocal Remover not found”:** install UVR 6 (link under Requirements), open it once, and download an MDX-Net model in Download Center. Or set the `UVR_CLI` environment variable to your `UVR_CLI.exe`.
+- **MP3 export fails / silent file:** make sure `ffmpeg` is on your PATH (or place `ffmpeg.exe` in this folder) — see Requirements. Re-run `Install.bat` to re-check.
+- **Transcription misses words on dense/reverbed vocals:** try the other Whisper model in the dropdown, and use the waveform painter for any remaining spots — it was built exactly for audio transcription can’t hear cleanly.
+
 ## Responsible use
 
 This software contains no music and distributes none. It only processes files you supply on your own machine. You are responsible for ensuring you have the rights to any audio you process and for complying with the terms of services (e.g. YouTube) of any sources you use. Spotify links cannot be downloaded directly; use a local file or the YouTube version of a track.
@@ -74,7 +82,7 @@ Built on open-source tools: Ultimate Vocal Remover, faster-whisper (Whisper), yt
 
 ## Status
 
-v0.1.0 — Windows-first. `Install.bat` flow + first-run setup banner and model-download messages. Packaged `.exe` installer is experimental (see `clean_lyrics.spec`); Mac/Linux later. Feedback via GitHub Issues is welcome.
+v0.1.0 — Windows-first. `Install.bat` flow + first-run setup banner and model-download messages. **Known:** the packaged `.exe` installer is experimental (its GPU transcription needs bundled CUDA libraries — see the build notes in `clean_lyrics.spec`); use `Install.bat` + `start.bat`. Mac/Linux later. Feedback via GitHub Issues is welcome. See [CHANGELOG](CHANGELOG.md) for released changes and [ROADMAP](ROADMAP.md) for what’s planned.
 
 ## Screenshots
 
