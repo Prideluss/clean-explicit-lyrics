@@ -29,11 +29,11 @@
 
 *Original synthetic demo voice + generated beat — “stupid ass bitch” and “fucking” muted in the cleaned version. This is a made-for-this-repo demo clip, not commercial music:*
 
-**Original:**
-<audio controls src="docs/demo/demo-original.mp3"></audio>
+▶️ [Play the **original** demo](https://github.com/Prideluss/clean-explicit-lyrics/releases/download/v0.1.0/demo-original.mp3) · ⬇️ [direct MP3](docs/demo/demo-original.mp3)
 
-**Cleaned (explicit words muted, beat plays underneath):**
-<audio controls src="docs/demo/demo-cleaned.mp3"></audio>
+▶️ [Play the **cleaned** demo — explicit words muted, beat plays underneath](https://github.com/Prideluss/clean-explicit-lyrics/releases/download/v0.1.0/demo-cleaned.mp3) · ⬇️ [direct MP3](docs/demo/demo-cleaned.mp3)
+
+*(GitHub doesn’t render audio players inside READMEs, so these link to the playable files attached to the v0.1.0 Release — hit play right in your browser.)*
 
 ## How it works
 
