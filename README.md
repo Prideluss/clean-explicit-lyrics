@@ -78,8 +78,6 @@ v0.1.0 — Windows-first. `Install.bat` flow + first-run setup banner and model-
 
 ## Screenshots
 
-![Editor with waveform painter](docs/screenshots/02-editor.png)
-
-![Full editor: player, waveform painter, word-by-word lyrics, and library](docs/screenshots/03-editor-lyrics.png)
+*Editor detail (above): player, waveform painter with zoom, and word-by-word lyrics.*
 
 *Editor: player, cover-art attach, waveform painter with zoom, quick-mute helpers, and export.*
