@@ -8,7 +8,6 @@ Suggestions and votes via GitHub Issues are very welcome.
 
 - [ ] Working packaged `.exe` installer (bundle CUDA runtime libraries so
       GPU transcription works frozen; sign or document SmartScreen)
-- [ ] Editor screenshot refresh from a real browser session (higher-res)
 - [ ] First-run wizard polish: guided UVR/ffmpeg/Deno detection with
       one-click download links
 
@@ -16,7 +15,6 @@ Suggestions and votes via GitHub Issues are very welcome.
 
 - [ ] Mac/Linux support
 - [ ] Batch/playlist queue (clean several songs unattended)
-- [ ] Gap-fill styles per mute (silence / beep / soft fill)
 - [ ] Chorus-repeat helper (mute a line once, apply to every repeat)
 - [ ] Larger Whisper option tuning for reverbed vocals; non-English models
 
