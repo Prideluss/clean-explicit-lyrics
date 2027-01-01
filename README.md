@@ -25,6 +25,16 @@
 | **⬇ Export** | Cleaned MP3 (320 kbps, cover art embedded when attached) or WAV. Long muted lines get a quiet reversed fill so there's no dead hole; single words are clean cuts over the beat. |
 | **🔒 Private by design** | Runs only on your PC (`127.0.0.1`) — no account, no cloud. Your audio, projects, word lists, and covers never leave your computer. |
 
+## 🔊 Hear the difference (synthetic demo)
+
+*Original synthetic demo voice + generated beat — “stupid ass bitch” and “fucking” muted in the cleaned version. This is a made-for-this-repo demo clip, not commercial music:*
+
+**Original:**
+<audio controls src="docs/demo/demo-original.mp3"></audio>
+
+**Cleaned (explicit words muted, beat plays underneath):**
+<audio controls src="docs/demo/demo-cleaned.mp3"></audio>
+
 ## How it works
 
 1. Drop in an audio file (or paste a YouTube link).
@@ -89,3 +99,11 @@ v0.1.0 — Windows-first. `Install.bat` flow + first-run setup banner and model-
 *Editor detail (above): player, waveform painter with zoom, and word-by-word lyrics.*
 
 *Editor: player, cover-art attach, waveform painter with zoom, quick-mute helpers, and export.*
+
+![Player bar and waveform painter with mute bands](docs/screenshots/05-player-waveform.png)
+
+*Player bar and waveform painter: quick-mute, apply-my-list, preview/export, zoom/pan — mute bands visible on the waveform.*
+
+![Saved songs library, collapsed with filter and cover thumbnails](docs/screenshots/06-library.png)
+
+*Saved projects: collapsed, searchable library with mute counts and cover thumbnails.*
