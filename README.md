@@ -1,15 +1,41 @@
 # Clean Lyrics
 
-A local tool that mutes just the explicit words or whole lines you choose in a song — the singer keeps singing everything else, and the instrumental plays underneath. No accounts, no uploads: everything runs on your own PC.
+**Mute just the explicit words or whole lines in a song — the singer keeps singing everything else, and the instrumental plays underneath.** You choose every word. Made for halal listening — and for anyone else who'd rather skip the explicit bits.
 
-## What it does
+![Editor: word-by-word lyrics with muted words crossed out, waveform painter, and export controls](docs/screenshots/03-editor-lyrics.png)
+
+*The editor: click individual words (or whole lines) to mute them — crossed-out words above — while the beat carries straight through. The waveform shows your mute bands; paint new ones by dragging.*
+
+100% local · No accounts · No uploads · No API keys — everything runs on your own PC.
+
+## ✨ Features
+
+| Area | What you get |
+|---|---|
+| **Word-level muting** | Click any single word to mute just it (e.g. one swear inside an otherwise fine line), or ⛔ a whole line. Click again to undo. Mutes start 0.25s early so the first syllable (“fuh-…”) can't leak through. |
+| **⚡ Quick-mute profanity** | One click auto-mutes built-in profanity **plus your own list** — then unmute mistakes by hand. |
+| **📋 Your word & phrase lists** | Save your own words, prefixes (“stupi” → stupid/stupidity), and multi-word phrases. `+list` on any lyric saves *and* mutes it everywhere in the song; **✓ listed** prevents duplicates. **Apply my list** mutes only your list. Drag across lyrics (or shift-click) to select text as a phrase rule. |
+| **🏷️ Theme flags (review only)** | Lines are badged 🟣 shirk · 🌸 sexual · 🟠 alcohol · 🟠 drugs · 🔴 violence · 🌸 insult using stem + phrase + context matching — so implied slang (“want to hit it”) flags correctly. Flags never auto-mute; you decide. |
+| **🎨 Waveform painter** | Drag on the vocal waveform to paint a mute anywhere — for ad-libs, laughs, and words transcription missed. Zoom in (slider, +/−, or mouse-wheel at the cursor) and pan (Shift-drag / middle-drag) for frame-accurate edits. |
+| **⌨️ Review-friendly playback** | **Spacebar** play/pause · follow-scroll that yields when you scroll away (with a “jump to playing line” button) · click timestamps to seek · now-playing word highlighting. |
+| **🖼️ Cover art** | Attach a picture to a song; it's embedded into the exported MP3 (shows in Spotify desktop / local players) and thumbnailed in your library. |
+| **💾 Saved projects** | Everything auto-saves as you edit. Reopen songs anytime from the collapsed, searchable library at the bottom of the page. |
+| **🎙️ Transcription that copes with music** | `medium.en` default (small.en for fast drafts), no-conditioning pitfalls avoided, a recovery pass that re-hears merged/repeated hooks, and a de-loop guard for synth intros. First-run model download shows honest progress messages. |
+| **📥 File or YouTube link** | Drop in MP3/WAV/FLAC/M4A/OGG, or paste a YouTube link (browser-cookie fallback handles YouTube's bot checks; see Troubleshooting in README notes). |
+| **⬇ Export** | Cleaned MP3 (320 kbps, cover art embedded when attached) or WAV. Long muted lines get a quiet reversed fill so there's no dead hole; single words are clean cuts over the beat. |
+| **🔒 Private by design** | Binds only to `127.0.0.1`. Audio, projects, lists, and covers never leave your PC. `.gitignore` keeps personal data out of git history. |
+
+## How it works
 
 1. Drop in an audio file (or paste a YouTube link).
-2. Vocals and instrumental are separated locally (Ultimate Vocal Remover).
-3. Lyrics are transcribed word-by-word with timestamps (Whisper).
-4. Click individual words (or whole lines) to mute just those spots.
-5. Optional one-click helpers: profanity quick-mute, your own saved word/phrase list, theme flags for review (sexual / drugs / alcohol / violence / shirk / insult), and a waveform painter for anything transcription missed.
-6. Export a cleaned MP3 (with optional cover art embedded) or WAV. Projects auto-save so you can reopen a song anytime.
+2. Vocals and instrumental are separated locally (Ultimate Vocal Remover, auto-detected).
+3. Lyrics are transcribed word-by-word with timestamps (Whisper on your GPU/CPU).
+4. Click words/lines to mute, quick-mute profanity, apply your lists, or paint on the waveform.
+5. Preview the cleaned version in-page, then export MP3/WAV. Projects auto-save.
+
+![First-run page](docs/screenshots/01-first-run.png)
+
+*First-run page: load a song, pick the transcription model, process it — the setup banner flags any missing helper (UVR/ffmpeg/Deno) with plain-English fixes.*
 
 ## Requirements
 
@@ -26,13 +52,17 @@ A local tool that mutes just the explicit words or whole lines you choose in a s
 2. Run **`start.bat`** (it re-runs the installer if needed), then open http://127.0.0.1:5000
 3. The page’s setup banner repeats any missing helper with fix instructions.
 
-Made for halal listening — and for anyone else who’d rather skip the explicit bits.
-
 ## Privacy & safety
 
 - 100% local: audio, projects, word lists, and cover art stay in this folder on your PC. Nothing is uploaded anywhere.
 - `.gitignore` excludes all personal data (projects, stems, uploads, outputs, covers, logs, `mylists.json`, `.env`). Never commit those folders.
 - The server binds only to `127.0.0.1` (your PC), not the network.
+
+## Keyboard shortcuts
+
+- **Space** — play/pause while reviewing (yields to typing boxes, dropdowns, and focused buttons)
+- **Mouse-wheel on waveform** — zoom at cursor · **Shift-drag / middle-drag** — pan when zoomed
+- **Click a timestamp** — seek there · **Shift-click a word** — extend phrase selection
 
 ## Responsible use
 
@@ -44,14 +74,10 @@ Built on open-source tools: Ultimate Vocal Remover, faster-whisper (Whisper), yt
 
 ## Status
 
-Phase 2 build: Windows installer (`Install.bat`), first-run setup banner and model-download messages. Still to come: packaged `.exe` installer, Mac/Linux support. Feedback via GitHub Issues is welcome.
+v0.1.0 — Windows-first. `Install.bat` flow + first-run setup banner and model-download messages. Packaged `.exe` installer is experimental (see `clean_lyrics.spec`); Mac/Linux later. Feedback via GitHub Issues is welcome.
 
 ## Screenshots
 
-![First-run page](docs/screenshots/01-first-run.png)
-
-*First-run page: drop in a song (or paste a YouTube link), pick the transcription model, and process it. The editor then shows word-by-word lyrics you can click to mute, a waveform painter, quick-mute helpers, and export.*
-
 ![Editor with waveform painter](docs/screenshots/02-editor.png)
 
-*Editor: word-by-word lyrics (click to mute), waveform painter with zoom, quick-mute helpers, cover-art attach, and export.*
+*Editor: player, cover-art attach, waveform painter with zoom, quick-mute helpers, and export.*
