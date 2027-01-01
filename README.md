@@ -29,7 +29,9 @@
 
 *Original synthetic demo voice + generated beat — “stupid ass bitch” and “fucking” muted in the cleaned version. This is a made-for-this-repo demo clip, not commercial music:*
 
-https://github.com/Prideluss/clean-explicit-lyrics/releases/download/v0.1.0/demo-video.mp4
+[![Watch the demo video](docs/demo/demo-poster.png)](https://github.com/Prideluss/clean-explicit-lyrics/releases/download/v0.1.0/demo-video.mp4)
+
+▶️ [Watch the full demo video (31s)](https://github.com/Prideluss/clean-explicit-lyrics/releases/download/v0.1.0/demo-video.mp4)
 
 ▶️ [Play the **original** demo](https://github.com/Prideluss/clean-explicit-lyrics/releases/download/v0.1.0/demo-original.mp3) · ⬇️ [direct MP3](docs/demo/demo-original.mp3)
 
