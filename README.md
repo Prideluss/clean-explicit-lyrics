@@ -11,7 +11,7 @@ A local tool that mutes just the explicit words or whole lines you choose in a s
 5. Optional one-click helpers: profanity quick-mute, your own saved word/phrase list, theme flags for review (sexual / drugs / alcohol / violence / shirk / insult), and a waveform painter for anything transcription missed.
 6. Export a cleaned MP3 (with optional cover art embedded) or WAV. Projects auto-save so you can reopen a song anytime.
 
-## Requirements (Windows first)
+## Requirements
 
 - Windows 10/11 (64-bit); a recent NVIDIA GPU is recommended (CPU works, slower)
 - Python 3.11+ — `Install.bat` finds it for you (install from python.org with “Add to PATH” ticked if missing)
@@ -31,7 +31,6 @@ Made for halal listening — and for anyone else who’d rather skip the explici
 ## Privacy & safety
 
 - 100% local: audio, projects, word lists, and cover art stay in this folder on your PC. Nothing is uploaded anywhere.
-- There are **no API keys** in this project (no OpenAI/OpenRouter/Anthropic keys are needed or stored).
 - `.gitignore` excludes all personal data (projects, stems, uploads, outputs, covers, logs, `mylists.json`, `.env`). Never commit those folders.
 - The server binds only to `127.0.0.1` (your PC), not the network.
 
