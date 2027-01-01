@@ -1,8 +1,8 @@
 @echo off
-title Clean Lyrics - Installer
+title Clean Explicit Lyrics - Installer
 cd /d "%~dp0"
 echo ============================================================
-echo  Clean Lyrics - one-time setup
+echo  Clean Explicit Lyrics - one-time setup
 echo  This creates a private Python environment in this folder
 echo  and installs the app's dependencies. It does NOT install
 echo  Ultimate Vocal Remover, ffmpeg, or Deno - see README if
@@ -70,7 +70,7 @@ if exist "%LOCALAPPDATA%\Programs\Ultimate Vocal Remover 6\UVR_CLI.exe" (
 
 echo.
 echo ============================================================
-echo  Setup finished. Run start.bat to launch Clean Lyrics.
+echo  Setup finished. Run start.bat to launch Clean Explicit Lyrics.
 echo  First transcription downloads the Whisper model (~1.5 GB)
 echo  - the app will show progress; please keep it online.
 echo ============================================================

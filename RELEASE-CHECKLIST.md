@@ -1,8 +1,7 @@
-# Release checklist — Clean Lyrics v0.1.0 (Phase 3, repo-ready)
+# Release checklist — Clean Explicit Lyrics v0.1.0 (Phase 3, repo-ready)
 
-Status: **NOT published.** No GitHub repository has been created or pushed.
-This checklist is the last gate before any public release. Work through it
-with the maintainer present and check each box explicitly.
+Status: **Published** as v0.1.0 — https://github.com/Prideluss/clean-explicit-lyrics
+This checklist was the pre-publish gate; keep it updated for future releases.
 
 ## Contents (must be the ONLY files)
 
@@ -26,7 +25,7 @@ Forbidden (must be absent and gitignored): `projects/`, `stems/`,
 - [ ] No screenshots showing the maintainer's real library/word list
 - [ ] README requirements/links verified (UVR, ffmpeg, Deno, Python)
 - [ ] LICENSE confirmed (MIT draft — maintainer to approve)
-- [ ] Branding confirmed (currently discreet "Clean Lyrics" + halal subtitle;
+- [ ] Branding confirmed ("Clean Explicit Lyrics" + halal subtitle;
       renaming later is text-only and always possible)
 
 ## Publishing steps (only on explicit maintainer approval)

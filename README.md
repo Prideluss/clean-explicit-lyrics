@@ -1,4 +1,4 @@
-# Clean Lyrics
+# Clean Explicit Lyrics
 
 **Mute just the explicit words or whole lines in a song — the singer keeps singing everything else, and the instrumental plays underneath.** You choose every word. Made for halal listening — and for anyone else who'd rather skip the explicit bits.
 

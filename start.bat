@@ -1,8 +1,8 @@
 @echo off
-title Clean Lyrics
+title Clean Explicit Lyrics
 cd /d "%~dp0"
 if not exist ".venv\Scripts\python.exe" (
-  echo Clean Lyrics is not installed yet. Running the installer first...
+  echo Clean Explicit Lyrics is not installed yet. Running the installer first...
   call Install.bat
   if errorlevel 1 exit /b 1
 )

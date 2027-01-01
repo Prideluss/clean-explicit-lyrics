@@ -1,11 +1,11 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller spec for Clean Lyrics (Windows, Phase 3 draft).
+"""PyInstaller spec for Clean Explicit Lyrics (Windows, Phase 3 draft).
 
 Build (from the release folder):
     pip install pyinstaller
     pyinstaller clean_lyrics.spec --noconfirm
 
-Output: dist/CleanLyrics/CleanLyrics.exe (onedir).
+Output: dist/CleanExplicitLyrics/CleanExplicitLyrics.exe (onedir).
 
 KNOWN LIMITATION (tested): the frozen exe serves the UI/setup and runs
 UVR separation, but GPU transcription currently crashes the process
@@ -40,7 +40,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name="CleanLyrics",
+    name="CleanExplicitLyrics",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -60,5 +60,5 @@ coll = COLLECT(
     strip=False,
     upx=True,
     upx_exclude=[],
-    name="CleanLyrics",
+    name="CleanExplicitLyrics",
 )

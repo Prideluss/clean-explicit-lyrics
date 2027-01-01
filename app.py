@@ -1,4 +1,4 @@
-"""Clean Lyrics — local lyric cleaner (public release build).
+"""Clean Explicit Lyrics — local lyric cleaner (public release build).
 
 Workflow:
  1. Upload a local audio file (or paste a YouTube link).
@@ -1258,5 +1258,5 @@ def download(filename):
 if __name__ == "__main__":
     ensure_personal_list()
     _port = int(os.environ.get("CLEAN_LYRICS_PORT") or "5000")
-    print(f"Clean Lyrics running at http://127.0.0.1:{_port}", flush=True)
+    print(f"Clean Explicit Lyrics running at http://127.0.0.1:{_port}", flush=True)
     app.run(host="127.0.0.1", port=_port, threaded=True)
