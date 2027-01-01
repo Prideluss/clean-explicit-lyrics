@@ -2,9 +2,9 @@
 
 **Mute just the explicit words or whole lines in a song — the singer keeps singing everything else, and the instrumental plays underneath.** You choose every word. Made for halal listening — and for anyone else who'd rather skip the explicit bits.
 
-![Editor: word-by-word lyrics with muted words crossed out, waveform painter, and export controls](docs/screenshots/03-editor-lyrics.png)
+![Editor: explicit words crossed out and muted, with INSULT theme flags on each line](docs/screenshots/04-editor-explicit.png)
 
-*The editor: click individual words (or whole lines) to mute them — crossed-out words above — while the beat carries straight through. The waveform shows your mute bands; paint new ones by dragging.*
+*Explicit words muted (crossed out) word-by-word — the rest of the line keeps singing, and the instrumental plays underneath. Theme badges (INSULT here) flag lines for your review.*
 
 100% local · No accounts · No uploads · No API keys — everything runs on your own PC.
 
@@ -79,5 +79,7 @@ v0.1.0 — Windows-first. `Install.bat` flow + first-run setup banner and model-
 ## Screenshots
 
 ![Editor with waveform painter](docs/screenshots/02-editor.png)
+
+![Full editor: player, waveform painter, word-by-word lyrics, and library](docs/screenshots/03-editor-lyrics.png)
 
 *Editor: player, cover-art attach, waveform painter with zoom, quick-mute helpers, and export.*
