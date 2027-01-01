@@ -25,18 +25,6 @@
 | **⬇ Export** | Cleaned MP3 (320 kbps, cover art embedded when attached) or WAV. Long muted lines get a quiet reversed fill so there's no dead hole; single words are clean cuts over the beat. |
 | **🔒 Private by design** | Runs only on your PC (`127.0.0.1`) — no account, no cloud. Your audio, projects, word lists, and covers never leave your computer. |
 
-## 🔊 Hear the difference (synthetic demo)
-
-*Original synthetic demo voice + generated beat — “stupid ass bitch” and “fucking” muted in the cleaned version. This is a made-for-this-repo demo clip, not commercial music:*
-
-[![Watch the demo video](docs/demo/demo-poster.png)](https://github.com/Prideluss/clean-explicit-lyrics/releases/download/v0.1.0/demo-video.mp4)
-
-▶️ [Watch the full demo video (31s)](https://github.com/Prideluss/clean-explicit-lyrics/releases/download/v0.1.0/demo-video.mp4)
-
-▶️ [Play the **original** demo](https://github.com/Prideluss/clean-explicit-lyrics/releases/download/v0.1.0/demo-original.mp3) · ⬇️ [direct MP3](docs/demo/demo-original.mp3)
-
-▶️ [Play the **cleaned** demo — explicit words muted, beat plays underneath](https://github.com/Prideluss/clean-explicit-lyrics/releases/download/v0.1.0/demo-cleaned.mp3) · ⬇️ [direct MP3](docs/demo/demo-cleaned.mp3)
-
 ## How it works
 
 1. Drop in an audio file (or paste a YouTube link).
