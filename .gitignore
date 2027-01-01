@@ -1,0 +1,33 @@
+# --- NEVER COMMIT: personal data, media, and secrets ---
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+mylists.json
+server*.log
+*.log
+
+# user media and generated work
+uploads/
+stems/
+outputs/
+projects/
+covers/
+test/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# build output (never commit packaged payloads)
+dist/
+build/
+*.spec.bak
+
+# local tooling (never commit)
+gh-install/
+tools/

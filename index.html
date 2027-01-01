@@ -1,0 +1,1336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clean Lyrics — local studio</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎚️</text></svg>">
+<style>
+  :root {
+    --bg: #0a0e16;
+    --panel: rgba(255,255,255,.045);
+    --panel-2: rgba(255,255,255,.07);
+    --line: rgba(255,255,255,.10);
+    --text: #e8ecf3;
+    --muted: #98a3b5;
+    --accent: #7c6cff;
+    --accent-2: #22c3aa;
+    --danger: #ff5d6c;
+    --danger-bg: rgba(255,93,108,.16);
+    --warn-bg: rgba(255,176,66,.14);
+    --warn: #ffb042;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(124,108,255,.22), transparent 60%),
+      radial-gradient(800px 500px at 90% -5%, rgba(34,195,170,.16), transparent 60%),
+      var(--bg);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 28px 18px 64px; }
+  header.hero { text-align: center; padding: 10px 0 6px; }
+  .logo {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 64px; height: 64px; border-radius: 20px; font-size: 34px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 10px 30px rgba(124,108,255,.35);
+  }
+  h1 { margin: 14px 0 4px; font-size: 2rem; letter-spacing: .2px; }
+  h1 .grad { background: linear-gradient(90deg, #a79bff, #4be3c8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { color: var(--muted); margin: 0 auto; max-width: 640px; font-size: .98rem; }
+  .badge-local {
+    display: inline-block; margin-top: 10px; font-size: .78rem; color: var(--accent-2);
+    border: 1px solid rgba(34,195,170,.4); padding: 3px 10px; border-radius: 999px;
+    background: rgba(34,195,170,.08);
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 20px 22px; margin-top: 18px; backdrop-filter: blur(6px);
+  }
+  .card h2 { margin: 0 0 6px; font-size: 1.05rem; }
+  .hint { color: var(--muted); font-size: .9rem; margin: 4px 0 0; }
+  .hint b { color: var(--text); }
+
+  /* dropzone + URL */
+  #dropzone {
+    border: 2px dashed rgba(255,255,255,.22); border-radius: 14px; padding: 26px 16px;
+    text-align: center; cursor: pointer; transition: .15s; background: rgba(255,255,255,.02);
+  }
+  #dropzone:hover, #dropzone.drag { border-color: var(--accent); background: rgba(124,108,255,.10); }
+  #dropzone .big { font-size: 1.05rem; font-weight: 600; }
+  #dzName { color: var(--accent-2); font-weight: 600; margin-top: 6px; min-height: 1.2em; }
+  .or-row { display: flex; align-items: center; gap: 12px; margin: 16px 0; color: var(--muted); font-size: .85rem; }
+  .or-row::before, .or-row::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .url-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  input[type=url] {
+    flex: 1; min-width: 240px; padding: 12px 14px; border-radius: 12px; font-size: .95rem;
+    background: #0d1220; color: var(--text); border: 1px solid var(--line); outline: none;
+  }
+  input[type=url]:focus { border-color: var(--accent); }
+  button {
+    font: inherit; font-weight: 600; padding: 11px 18px; border-radius: 12px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--text); transition: .15s;
+  }
+  button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.18); }
+  button:disabled { opacity: .45; cursor: wait; transform: none; }
+  button.primary { background: linear-gradient(135deg, var(--accent), #5a4bd8); border: none; color: #fff; box-shadow: 0 6px 18px rgba(124,108,255,.35); }
+  button.quick { background: linear-gradient(135deg, #ff9a3d, #ff7847); border: none; color: #fff; box-shadow: 0 6px 18px rgba(255,138,61,.3); }
+  button.ghost { background: transparent; }
+  button.small { padding: 6px 10px; font-size: .8rem; border-radius: 8px; }
+
+  /* stepper */
+  .steps { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .step {
+    flex: 1; min-width: 120px; text-align: center; padding: 9px 6px; border-radius: 12px;
+    border: 1px solid var(--line); color: var(--muted); font-size: .85rem; background: rgba(255,255,255,.02);
+  }
+  .step.active { color: #fff; border-color: var(--accent); background: rgba(124,108,255,.16); }
+  .step.done { color: var(--accent-2); border-color: rgba(34,195,170,.45); }
+  #status { margin-top: 14px; font-weight: 600; min-height: 1.3em; }
+  #status.error { color: var(--danger); }
+  .spinner {
+    display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px;
+    border: 2px solid rgba(255,255,255,.25); border-top-color: #fff; margin-right: 8px;
+    animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* sticky player bar */
+  #playerBar {
+    position: sticky; top: 10px; z-index: 20;
+    background: rgba(16,21,34,.92); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px 18px; margin-top: 18px; backdrop-filter: blur(10px);
+    box-shadow: 0 12px 32px rgba(0,0,0,.45);
+  }
+  #songName { font-weight: 700; font-size: 1.02rem; word-break: break-word; }
+  audio { width: 100%; margin-top: 10px; height: 40px; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .chip { font-size: .82rem; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-2); }
+  #mutedCount { color: var(--danger); border-color: rgba(255,93,108,.4); background: var(--danger-bg); font-weight: 700; }
+  .warnbox {
+    margin-top: 12px; padding: 10px 14px; border-radius: 12px; font-size: .88rem;
+    background: var(--warn-bg); border: 1px solid rgba(255,176,66,.35); color: #ffd9a0;
+  }
+  #downloadLinks a {
+    display: inline-block; margin: 6px 8px 0 0; padding: 10px 16px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent-2), #15977f); color: #fff; font-weight: 700;
+    text-decoration: none;
+  }
+  #downloadLinks a:hover { filter: brightness(1.15); }
+  label.follow { font-size: .88rem; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+
+  /* lyrics */
+  html, body { max-width: 100%; overflow-x: hidden; }
+  #lines { margin-top: 6px; min-width: 0; }
+  .line {
+    display: flex; align-items: flex-start; gap: 8px; padding: 7px 10px; border-radius: 12px;
+    min-width: 0; max-width: 100%;
+  }
+  .line:hover { background: rgba(255,255,255,.045); }
+  .line.now { background: rgba(124,108,255,.12); }
+  .linehead {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+    flex: 0 1 auto; min-width: 0; max-width: 220px; padding-top: 3px;
+  }
+  .linebody {
+    display: flex; flex-wrap: wrap; align-items: center; column-gap: 5px; row-gap: 6px;
+    flex: 1 1 0; min-width: 0;
+  }
+  .wordcell { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; }
+  .meta {
+    color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums;
+    cursor: pointer; text-align: right; white-space: nowrap;
+  }
+  .linebtn { opacity: .65; white-space: nowrap; }
+  .line:hover .linebtn { opacity: 1; }
+  .word {
+    padding: 3px 7px; border-radius: 8px; cursor: pointer; user-select: none;
+    border: 1px solid transparent; transition: .1s; font-size: 1.02rem;
+    max-width: 100%; overflow-wrap: anywhere;
+  }
+  .word:hover { background: rgba(124,108,255,.22); border-color: rgba(124,108,255,.5); }
+  .word.muted { background: var(--danger-bg); color: #ff8b96; text-decoration: line-through; border-color: rgba(255,93,108,.35); }
+  .word.playing { background: rgba(255,196,66,.85); color: #231a02; font-weight: 700; }
+  .word.playing.muted { background: rgba(255,93,108,.85); color: #fff; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin-top: 4px; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -1px; margin-right: 5px; }
+  footer { text-align: center; color: var(--muted); font-size: .82rem; margin-top: 26px; }
+
+  /* word list panel + library */
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  .wchip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px 5px 12px;
+    border-radius: 999px; border: 1px solid rgba(255,93,108,.45); background: var(--danger-bg);
+    font-size: .86rem; font-weight: 600;
+  }
+  .wchip button { padding: 0 5px; border: none; background: none; color: #ff8b96; font-size: .95rem; }
+  .wchip button:hover { transform: none; filter: none; color: #fff; }
+  .wchip.prefix { border-style: dashed; }
+  .wchip.phrase {
+    border-color: rgba(167,139,250,.65); background: rgba(139,92,246,.15); color: #ddd6fe;
+  }
+  .addrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .addrow input {
+    flex: 1; min-width: 180px; padding: 10px 12px; border-radius: 10px; font-size: .95rem;
+    background: #0d1220; color: var(--text); border: 1px solid var(--line); outline: none;
+  }
+  .addrow input:focus { border-color: var(--accent); }
+  .proj {
+    display: flex; align-items: center; gap: 10px; padding: 7px 12px; margin-top: 6px;
+    border: 1px solid var(--line); border-radius: 11px; background: rgba(255,255,255,.03);
+  }
+  .proj:hover { background: rgba(124,108,255,.10); }
+  .proj .pname { font-weight: 650; word-break: break-word; font-size: .95rem; }
+  .proj .pmeta { color: var(--muted); font-size: .78rem; white-space: nowrap; }
+  .proj .spacer { flex: 1; }
+  .proj img.pthumb {
+    width: 34px; height: 34px; object-fit: cover; border-radius: 7px; flex: 0 0 auto;
+    border: 1px solid var(--line); background: #0d1220;
+  }
+  #libraryWrap { max-height: 320px; overflow-y: auto; padding-right: 4px; }
+  #librarySearch {
+    width: 100%; padding: 9px 12px; border-radius: 10px; font-size: .92rem; margin-bottom: 4px;
+    background: #0d1220; color: var(--text); border: 1px solid var(--line); outline: none;
+  }
+  #librarySearch:focus { border-color: var(--accent); }
+  details.libdetails > summary { cursor: pointer; list-style: none; }
+  details.libdetails > summary::-webkit-details-marker { display: none; }
+  .coverrow { display: flex; gap: 12px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  #coverPreview {
+    width: 64px; height: 64px; object-fit: cover; border-radius: 10px; display: none;
+    border: 1px solid var(--line); background: #0d1220;
+  }
+  #coverPreview.show { display: block; }
+  .them {
+    font-size: .68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid; white-space: nowrap; text-transform: uppercase; letter-spacing: .4px;
+  }
+  .them-shirk { color: #c4b5fd; border-color: rgba(167,139,250,.55); background: rgba(139,92,246,.14); }
+  .them-sexual { color: #fda4af; border-color: rgba(244,114,182,.5); background: rgba(219,39,119,.13); }
+  .them-alcohol { color: #fcd34d; border-color: rgba(245,158,11,.5); background: rgba(217,119,6,.13); }
+  .them-drugs { color: #fdba74; border-color: rgba(249,115,22,.55); background: rgba(234,88,12,.14); }
+  .them-violence { color: #fca5a5; border-color: rgba(239,68,68,.5); background: rgba(220,38,38,.13); }
+  .them-insult { color: #f9a8d4; border-color: rgba(219,39,119,.55); background: rgba(190,24,93,.15); }
+  button.addword { padding: 2px 7px; font-size: .72rem; border-radius: 999px; opacity: .4; white-space: nowrap; }
+  .line:hover button.addword { opacity: .9; }
+  button.addword.islisted {
+    opacity: 1; color: var(--accent-2); border-color: rgba(34,195,170,.55);
+    background: rgba(34,195,170,.10); cursor: default;
+  }
+  button.addword.islisted:hover:not(:disabled) { transform: none; filter: none; }
+  button.addword:disabled { cursor: default; opacity: .9; }
+  #saveState { color: var(--accent-2); font-size: .85rem; font-weight: 600; }
+
+  /* waveform painter */
+  #waveWrap { margin-top: 14px; }
+  #waveCanvas {
+    display: block; width: 100%; height: 132px; border-radius: 13px;
+    border: 1px solid var(--line); background: #0d1220; cursor: crosshair;
+    touch-action: none; user-select: none;
+  }
+  #waveCanvas.dragging { cursor: ew-resize; }
+  .wave-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  #waveInfo { color: var(--muted); font-size: .86rem; }
+  .custom-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  .customchip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px 5px 11px;
+    border-radius: 999px; border: 1px solid rgba(255,176,66,.5); background: var(--warn-bg);
+    font-size: .82rem; font-weight: 650; color: #ffd9a0;
+  }
+  .customchip button { padding: 0 4px; border: none; background: none; color: #ffb042; }
+  .customchip button:hover { transform: none; filter: none; color: #fff; }
+  select.modelsel {
+    padding: 10px 12px; border-radius: 12px; font: inherit; font-size: .92rem;
+    background: #0d1220; color: var(--text); border: 1px solid var(--line); outline: none;
+  }
+  select.modelsel:focus { border-color: var(--accent); }
+  .word.phraseselected {
+    background: rgba(139,92,246,.35); border-color: rgba(167,139,250,.8); color: #ede9fe;
+  }
+  #phraseBar {
+    display: none; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px;
+    padding: 10px 14px; border-radius: 12px; background: rgba(139,92,246,.13);
+    border: 1px solid rgba(167,139,250,.45); font-size: .9rem;
+  }
+  #phraseBar.show { display: flex; }
+  #phraseBar b { color: #ddd6fe; }
+  #jumpBackBtn { display: none; }
+  #jumpBackBtn.show { display: inline-block; }
+  .wave-zoom { display: inline-flex; gap: 6px; align-items: center; }
+  .wave-zoom input[type=range] { width: 140px; accent-color: var(--accent); }
+  .wave-zoom .zval { font-size: .8rem; color: var(--muted); min-width: 52px; text-align: center; font-variant-numeric: tabular-nums; }
+  @media (max-width: 640px) {
+    .linehead { max-width: 150px; }
+    .word { font-size: .98rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="logo">🎚️</div>
+    <h1>Clean <span class="grad">Lyrics</span></h1>
+    <p class="sub">Mute just the explicit words or lines in the vocals — the instrumental keeps playing underneath. You choose every word. Made for halal listening.</p>
+    <span class="badge-local">🔒 100% local — your songs never leave this PC</span>
+    <div id="setupBanner" class="warnbox" hidden style="max-width:640px;margin:14px auto 0;text-align:left"></div>
+  </header>
+
+  <!-- STEP 1: load a song -->
+  <section class="card">
+    <h2>1 · Load a song</h2>
+    <div id="dropzone">
+      <div style="font-size:28px">🎵</div>
+      <div class="big">Drop an audio file here, or click to browse</div>
+      <div class="hint">MP3 · WAV · FLAC · M4A · OGG — from your own files</div>
+      <div id="dzName"></div>
+    </div>
+    <input type="file" id="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg" hidden>
+    <div class="or-row">OR PASTE A YOUTUBE LINK</div>
+    <div class="url-row">
+      <input type="url" id="url" placeholder="https://www.youtube.com/watch?v=…">
+      <button id="go" class="primary">Process song →</button>
+    </div>
+    <div class="url-row" style="margin-top:10px;align-items:center">
+      <label for="whisperModel" style="font-weight:650">🎙️ Transcription model:</label>
+      <select id="whisperModel" class="modelsel">
+        <option value="medium.en" selected>medium.en — best for songs (default)</option>
+        <option value="small.en">small.en — fast draft pass</option>
+        <option value="large-v3">large-v3 — slow; often invents lyrics on songs</option>
+      </select>
+      <span class="hint" style="margin:0">Applied the next time you process a song. Saved projects keep the model they were transcribed with.</span>
+    </div>
+    <p class="hint">Some YouTube links ask you to confirm you’re not a bot. If a link fails: close Chrome/Edge/Brave (and Firefox) fully, sign in to YouTube in Firefox, close it, then try again — or download the MP3 and upload the audio file here. Spotify links can't be downloaded directly.</p>
+
+    <div class="steps">
+      <div class="step" id="step-download">⬇ Download</div>
+      <div class="step" id="step-separating">🎛️ Separate vocals</div>
+      <div class="step" id="step-transcribing">📝 Transcribe words</div>
+      <div class="step" id="step-ready">✅ Ready to edit</div>
+    </div>
+    <div id="status">Idle — load a song to begin.</div>
+  </section>
+
+  <!-- My word list -->
+  <section class="card">
+    <h2>📋 My word list <span class="small" style="color:var(--muted);font-weight:400">(saved on this PC — used by Quick-mute)</span></h2>
+    <p class="hint">Words <b>you</b> count as explicit — insults, anything you like. Quick-mute checks your list <b>plus</b> built-in profanity. Solid chip = exact word. Dashed chip = <b>prefix</b> (matches word-starts: add <b>“stupi”</b> to catch stupid/stupidity). Click ✕ to remove.</p>
+    <div class="chips" id="wordChips"></div>
+    <div class="chips" id="phraseChips"></div>
+    <div class="addrow">
+      <input id="newWord" placeholder="Type a word, e.g. stupid — Enter adds it">
+      <button id="addExactBtn">+ Add word</button>
+      <button id="addPrefixBtn" class="ghost" title="Matches every word starting with this text, e.g. stupi → stupid, stupidity">+ Add prefix</button>
+    </div>
+    <div class="addrow">
+      <input id="newPhrase" placeholder="Type a phrase, e.g. stupid ass — Enter adds it">
+      <button id="addPhraseBtn">+ Add phrase</button>
+    </div>
+    <p class="hint" id="listInfo"></p>
+  </section>
+
+  <!-- STEP 2: player + actions -->
+  <section id="playerBar" hidden>
+    <div id="songName"></div>
+    <div class="coverrow">
+      <img id="coverPreview" alt="Cover art preview">
+      <span class="hint" style="margin:0">Cover art:</span>
+      <button id="coverBtn" class="small">🖼️ Attach picture…</button>
+      <button id="coverRemoveBtn" class="small ghost" hidden>Remove cover</button>
+      <span id="coverInfo" class="hint" style="margin:0">Attached covers are embedded into the exported MP3 (shows in Spotify desktop / local players).</span>
+      <input type="file" id="coverInput" accept="image/png,image/jpeg,image/webp" hidden>
+    </div>
+    <audio id="player" controls preload="metadata"></audio>
+    <div class="controls">
+      <button id="quickBtn" class="quick">⚡ Quick-mute profanity</button>
+      <button id="applyListBtn" title="Mute only words from your saved list (exact, prefixes, phrases) — no built-in profanity">📋 Apply my list</button>
+      <button id="previewClean">▶ Preview cleaned</button>
+      <button id="backOrig" class="ghost">↩ Original</button>
+      <button id="spaceHint" class="ghost" title="Spacebar toggles play/pause while reviewing (unless you are typing)">␣ Space = play/pause</button>
+      <button id="exportBtn" class="primary">⬇ Export cleaned song</button>
+      <span id="mutedCount" class="chip">Nothing marked yet</span>
+      <span id="saveState"></span>
+    </div>
+    <div id="quickInfo" class="warnbox" hidden></div>
+    <div id="waveWrap">
+      <canvas id="waveCanvas" width="1200" height="132" aria-label="Waveform mute painter"></canvas>
+      <div class="wave-tools">
+        <b>🎨 Waveform painter</b>
+        <span id="waveInfo">Drag on the vocals waveform to paint a mute. Click a painted range to seek there.</span>
+        <span class="spacer" style="flex:1"></span>
+        <span class="wave-zoom" title="Zoom the waveform horizontally. Mouse-wheel over the waveform zooms at the cursor; drag with the middle mouse (or Shift-drag) to pan when zoomed.">
+          <button id="zoomOutBtn" class="small ghost">−</button>
+          <input type="range" id="zoomRange" min="1" max="100" value="1" step="0.5">
+          <button id="zoomInBtn" class="small ghost">+</button>
+          <span class="zval" id="zoomVal">1.0×</span>
+          <button id="zoomResetBtn" class="small ghost">Reset view</button>
+        </span>
+        <button id="clearCustomBtn" class="small ghost">Clear painted mutes</button>
+      </div>
+      <div id="customList" class="custom-list"></div>
+    </div>
+    <p class="hint">Mutes start <b>0.25s before</b> each word so the first syllable (“fuh-…”) can't leak through. The instrumental plays underneath every mute.</p>
+    <div id="downloadLinks"></div>
+  </section>
+
+  <!-- STEP 3: lyrics -->
+  <section class="card" id="linesCard" hidden>
+    <h2>2 · Pick what to mute</h2>
+    <p class="hint">Click <b>individual words</b> to mute just that word, or <b>⛔ line</b> for the whole line. Click again to undo. Click a timestamp to jump there. <b>+list</b> saves the word to your list and immediately mutes every matching word in this song; <b>✓ listed</b> means it is already on your list. To build a phrase: <b>drag across words</b> (or shift-click the end word) — then use the purple bar to save it as a phrase rule.</p>
+    <div id="phraseBar">
+      <span>🔗 Selected: <b id="phraseText"></b></span>
+      <button id="savePhraseBtn" class="small">+ Save as phrase rule</button>
+      <button id="clearPhraseBtn" class="small ghost">Clear selection</button>
+    </div>
+    <div class="legend" style="margin-top:8px">
+      <span><span class="sw" style="background:rgba(255,196,66,.85)"></span>now playing</span>
+      <span><span class="sw" style="background:var(--danger-bg);border:1px solid rgba(255,93,108,.4)"></span>muted</span>
+      <span><span class="them them-shirk">shirk</span></span>
+      <span><span class="them them-sexual">sexual</span></span>
+      <span><span class="them them-alcohol">alcohol</span></span>
+      <span><span class="them them-drugs">drugs</span></span>
+      <span><span class="them them-violence">violence</span></span>
+      <span><span class="them them-insult">insult</span></span>
+      <span style="align-self:center">= theme flag for your review (never auto-muted)</span>
+      <span><span class="sw" style="background:rgba(34,195,170,.18);border:1px solid rgba(34,195,170,.55)"></span><b style="color:#35d0b5">✓ listed</b> = already on your word list</span>
+      <label class="follow"><input type="checkbox" id="follow" checked> Follow playback</label>
+      <button id="jumpBackBtn" class="small">↓ Jump to playing line</button>
+      <span class="hint" style="margin:0">Space = play/pause · scroll up to browse freely (follow pauses itself)</span>
+    </div>
+    <div id="lines"></div>
+  </section>
+
+  <!-- Library (bottom, collapsed by default so it never pushes the editor down) -->
+  <section class="card" id="libraryCard">
+    <details class="libdetails" id="libraryDetails">
+      <summary><h2 style="display:inline">💾 My songs <span class="small" style="color:var(--muted);font-weight:400" id="libraryCount">(saved projects — click to browse)</span></h2></summary>
+      <div style="margin-top:12px">
+        <input id="librarySearch" type="search" placeholder="🔎 Filter saved songs…">
+        <div id="libraryWrap"><div id="library"><p class="hint">No saved songs yet — process a song and your mutes save automatically as you edit.</p></div></div>
+      </div>
+    </details>
+  </section>
+
+  <footer>Powered locally by UVR (vocal separation) + Whisper (word timestamps). Muting replaces vocals only in your chosen spots — no AI singing synthesis.</footer>
+</div>
+
+<script>
+let jobId = null, job = null, pollTimer = null, currentLine = -1;
+let quickKeys = [], applyKeys = [];
+let phraseSel = null; // {li, startWi, endWi} contiguous selection within one line
+let phraseAnchor = null; // shift-click anchor {li, wi}
+let customSpans = []; // waveform-painted ranges {start,end}
+let waveData = null, waveDrag = null, waveMoved = false;
+let waveView = {start: 0, zoom: 1}; // visible window: start sec + zoom factor
+let followSuspended = false; // true after user scrolls away from playing line
+const muted = new Set(); // "lineIdx:wordIdx"
+const $ = id => document.getElementById(id);
+const player = $('player');
+const fmt = s => { s = Math.max(0, s || 0); return Math.floor(s/60) + ':' + (s%60).toFixed(1).padStart(4,'0'); };
+
+/* ---------- file / dropzone ---------- */
+const dz = $('dropzone'), fileInput = $('file');
+dz.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', () => {
+  $('dzName').textContent = fileInput.files[0] ? '🎵 ' + fileInput.files[0].name : '';
+});
+['dragover','dragenter'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag'); }));
+['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag'); }));
+dz.addEventListener('drop', e => {
+  const f = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) { fileInput.files = e.dataTransfer.files; $('dzName').textContent = '🎵 ' + f.name; }
+});
+
+/* ---------- stepper ---------- */
+const stepOrder = ['step-download','step-separating','step-transcribing','step-ready'];
+function setStep(status) {
+  const idx = {downloading:0, separating:1, transcribing:2, ready:3}[status];
+  stepOrder.forEach((id, i) => {
+    const el = $(id);
+    el.classList.toggle('active', i === idx);
+    el.classList.toggle('done', idx !== undefined && i < idx);
+  });
+}
+
+/* ---------- muting model ---------- */
+function lineAllMuted(li) { return job.lines[li].words.every((_, wi) => muted.has(li+':'+wi)); }
+function toggleLine(li) {
+  const all = lineAllMuted(li);
+  job.lines[li].words.forEach((_, wi) => all ? muted.delete(li+':'+wi) : muted.add(li+':'+wi));
+  renderLines();
+}
+function currentSpans() {
+  const spans = [];
+  if (job) job.lines.forEach((line, li) => line.words.forEach((w, wi) => {
+    if (muted.has(li+':'+wi)) spans.push({start: w.start, end: w.end, text: w.text});
+  }));
+  spans.push(...customSpans.map(s => ({start: s.start, end: s.end, text: 'painted'})));
+  return spans.sort((a,b) => a.start - b.start);
+}
+function isInPhraseSelection(li, wi) {
+  return !!(phraseSel && phraseSel.li === li && wi >= phraseSel.startWi && wi <= phraseSel.endWi);
+}
+function phraseSelectionText() {
+  if (!job || !phraseSel) return '';
+  return job.lines[phraseSel.li].words.slice(phraseSel.startWi, phraseSel.endWi + 1)
+    .map(w => w.text).join(' ');
+}
+function refreshPhraseBar() {
+  const bar = $('phraseBar'), txt = phraseSelectionText();
+  if (txt && txt.includes(' ')) {
+    bar.classList.add('show');
+    $('phraseText').textContent = '“' + txt + '”';
+  } else bar.classList.remove('show');
+}
+function clearPhraseSelection() {
+  phraseSel = null; phraseAnchor = null;
+  document.querySelectorAll('.word.phraseselected').forEach(el => el.classList.remove('phraseselected'));
+  refreshPhraseBar();
+}
+function setPhraseSelection(li, wiA, wiB) {
+  phraseSel = {li, startWi: Math.min(wiA, wiB), endWi: Math.max(wiA, wiB)};
+  document.querySelectorAll('.word').forEach(el => {
+    const on = isInPhraseSelection(+el.dataset.li, +el.dataset.wi);
+    el.classList.toggle('phraseselected', on);
+  });
+  refreshPhraseBar();
+}
+function onWordMouseDown(e, li, wi) {
+  if (e.button !== 0) return;
+  phraseAnchor = {li, wi};
+  window._phraseDrag = {li, wi};
+}
+function onWordMouseEnter(e, li, wi) {
+  const d = window._phraseDrag;
+  if (!d || e.buttons === 0) return;
+  if (d.li !== li) return; // keep phrases inside one line
+  setPhraseSelection(li, d.wi, wi);
+}
+function onWordClick(e, li, wi) {
+  const k = li + ':' + wi;
+  if (e.shiftKey) {
+    // extend from anchor (same line) → phrase selection, no mute toggle
+    const a = phraseAnchor && phraseAnchor.li === li ? phraseAnchor.wi : wi;
+    setPhraseSelection(li, a, wi);
+    return;
+  }
+  if (window._phraseDrag && phraseSel && (e.movementX || Math.abs(phraseSel.endWi - phraseSel.startWi) > 0)) {
+    window._phraseDrag = null;
+    return; // drag just finished selecting — don't toggle a mute
+  }
+  window._phraseDrag = null;
+  muted.has(k) ? muted.delete(k) : muted.add(k);
+  renderLines(); updateQuickBtn();
+}
+function renderLines() {
+  const box = $('lines'); box.innerHTML = '';
+  job.lines.forEach((line, li) => {
+    const div = document.createElement('div');
+    div.className = 'line'; div.dataset.li = li;
+
+    const head = document.createElement('div');
+    head.className = 'linehead';
+    const meta = document.createElement('span');
+    meta.className = 'meta'; meta.textContent = fmt(line.start); meta.title = 'Jump here';
+    meta.onclick = () => { player.currentTime = line.start; player.play(); };
+    head.appendChild(meta);
+    (line.themes || []).forEach(th => {
+      const b = document.createElement('span');
+      b.className = 'them them-' + th; b.textContent = th;
+      b.title = 'Possible ' + th + ' theme — review this line';
+      head.appendChild(b);
+    });
+    const btn = document.createElement('button');
+    btn.className = 'small ghost linebtn'; btn.textContent = '⛔ line'; btn.title = 'Mute / unmute whole line';
+    btn.onclick = () => toggleLine(li);
+    head.appendChild(btn);
+    div.appendChild(head);
+
+    const body = document.createElement('div');
+    body.className = 'linebody';
+    line.words.forEach((w, wi) => {
+      const cell = document.createElement('span');
+      cell.className = 'wordcell';
+      const s = document.createElement('span');
+      const k = li + ':' + wi;
+      const inPhrase = isInPhraseSelection(li, wi);
+      s.className = 'word' + (muted.has(k) ? ' muted' : '') + (inPhrase ? ' phraseselected' : '');
+      s.textContent = w.text; s.dataset.li = li; s.dataset.wi = wi;
+      s.title = fmt(w.start) + '–' + fmt(w.end) + ' — click to ' + (muted.has(k) ? 'unmute' : 'mute') + '; drag or shift-click to select a phrase';
+      s.onmousedown = e => onWordMouseDown(e, li, wi);
+      s.onmouseenter = e => onWordMouseEnter(e, li, wi);
+      s.onclick = e => onWordClick(e, li, wi);
+      cell.appendChild(s);
+
+      const aw = document.createElement('button');
+      const listed = isWordListed(w.text);
+      aw.className = 'small ghost addword' + (listed ? ' islisted' : '');
+      aw.textContent = listed ? '✓ listed' : '+list';
+      aw.disabled = listed;
+      aw.title = listed
+        ? `"${w.text}" is already covered by your word list`
+        : `Add "${w.text}" to my word list and mute it everywhere in this song`;
+      if (!listed) aw.onclick = () => addWordFromLyrics(w.text);
+      cell.appendChild(aw);
+      body.appendChild(cell);
+    });
+    div.appendChild(body);
+    box.appendChild(div);
+  });
+  const c = currentSpans().length;
+  $('mutedCount').textContent = c ? `🔇 ${c} mute${c>1?'s':''} marked (${muted.size} word${muted.size===1?'':'s'} + ${customSpans.length} painted)` : 'Nothing marked yet — click words below or paint on the waveform';
+  refreshPhraseBar();
+  highlightPlaying();
+  drawWaveform();
+  renderCustomChips();
+  scheduleSave();
+}
+
+/* ---------- playback highlight + follow ---------- */
+function highlightPlaying() {
+  if (!job) return;
+  const t = player.currentTime || 0;
+  let liNow = -1;
+  job.lines.forEach((line, li) => { if (t >= line.start) liNow = li; });
+  document.querySelectorAll('.word').forEach(el => {
+    const w = job.lines[+el.dataset.li].words[+el.dataset.wi];
+    el.classList.toggle('playing', t >= w.start && t < w.end);
+  });
+  document.querySelectorAll('.line').forEach(el => el.classList.toggle('now', +el.dataset.li === liNow));
+  if (liNow !== currentLine) {
+    currentLine = liNow;
+    if ($('follow').checked && !followSuspended && liNow >= 0) {
+      const el = document.querySelector(`.line[data-li="${liNow}"]`);
+      if (el) el.scrollIntoView({behavior:'smooth', block:'center'});
+    }
+  }
+  updateJumpBackBtn();
+}
+function updateJumpBackBtn() {
+  const btn = $('jumpBackBtn');
+  if (!btn) return;
+  const suspended = followSuspended && $('follow').checked && currentLine >= 0;
+  btn.classList.toggle('show', !!suspended);
+  if (suspended) btn.textContent = '↓ Jump to playing line';
+}
+function resumeFollow(scrollNow) {
+  followSuspended = false;
+  updateJumpBackBtn();
+  if (scrollNow && currentLine >= 0) {
+    const el = document.querySelector(`.line[data-li="${currentLine}"]`);
+    if (el) el.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+}
+window.addEventListener('scroll', () => {
+  if (!job || !$('follow').checked) return;
+  // If the playing line is well off-screen, stop fighting the user.
+  const el = currentLine >= 0 ? document.querySelector(`.line[data-li="${currentLine}"]`) : null;
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  const offscreen = r.bottom < 90 || r.top > window.innerHeight - 90;
+  if (offscreen && !followSuspended) {
+    followSuspended = true;
+    updateJumpBackBtn();
+  } else if (!offscreen && followSuspended) {
+    // user scrolled back to the playing line themselves
+    followSuspended = false;
+    updateJumpBackBtn();
+  }
+}, {passive:true});
+$('jumpBackBtn')?.addEventListener('click', () => resumeFollow(true));
+$('follow')?.addEventListener('change', e => {
+  if (!e.target.checked) { followSuspended = false; updateJumpBackBtn(); }
+  else resumeFollow(false);
+});
+player.addEventListener('timeupdate', highlightPlaying);
+player.addEventListener('timeupdate', () => drawWaveform());
+
+function waveDuration() {
+  return (waveData && waveData.duration) || player.duration || 0;
+}
+/* BOTH directions use CSS pixels (clientWidth), never the canvas backing
+   store width — mixing them shifts painted/drawn ranges ahead of the cursor
+   whenever devicePixelRatio ≠ 1. Zoom only changes the visible window. */
+function waveCssWidth() {
+  const c = $('waveCanvas');
+  return (c && c.clientWidth) || c?.getBoundingClientRect().width || 1200;
+}
+function waveViewEnd() {
+  const dur = waveDuration();
+  if (!dur) return 0;
+  return Math.min(dur, waveView.start + dur / Math.max(1, waveView.zoom));
+}
+function clampWaveView() {
+  const dur = waveDuration();
+  if (!dur) { waveView.start = 0; return; }
+  const span = dur / Math.max(1, waveView.zoom);
+  waveView.start = Math.max(0, Math.min(waveView.start, Math.max(0, dur - span)));
+}
+function waveXToTime(clientX) {
+  const r = $('waveCanvas').getBoundingClientRect();
+  if (!r.width) return waveView.start;
+  const frac = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+  return waveView.start + frac * (waveViewEnd() - waveView.start);
+}
+function timeToWaveX(t) {
+  const span = waveViewEnd() - waveView.start;
+  if (!span) return -9999;
+  return (t - waveView.start) / span * waveCssWidth();
+}
+function setWaveZoom(zoom, centreTime) {
+  const dur = waveDuration();
+  const z = Math.max(1, Math.min(200, zoom || 1));
+  if (!dur) { waveView = {start: 0, zoom: 1}; }
+  else {
+    const centre = centreTime ?? (waveView.start + (waveViewEnd() - waveView.start) / 2);
+    waveView.zoom = z;
+    waveView.start = centre - (dur / z) / 2;
+    clampWaveView();
+  }
+  const slider = $('zoomRange'), label = $('zoomVal');
+  if (slider) slider.value = String(Math.min(100, waveView.zoom));
+  if (label) label.textContent = waveView.zoom.toFixed(1) + '×';
+  drawWaveform();
+}
+function drawWaveform() {
+  const c = $('waveCanvas'); if (!c) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = waveCssWidth(), h = 132;
+  const bw = Math.max(1, Math.round(w*dpr)), bh = Math.round(h*dpr);
+  if (c.width !== bw || c.height !== bh) { c.width = bw; c.height = bh; }
+  const ctx = c.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle = 'rgba(124,108,255,.10)'; ctx.fillRect(0,0,w,h);
+  const mid = h/2, amp = h*0.42;
+  const spans = currentSpans();
+  // painted + word mute bands (word spans are exact, painted slightly wider visually)
+  spans.forEach(s => {
+    const x1 = timeToWaveX(s.start), x2 = timeToWaveX(s.end);
+    ctx.fillStyle = s.text === 'painted' ? 'rgba(255,176,66,.22)' : 'rgba(255,93,108,.16)';
+    ctx.fillRect(x1, 0, Math.max(2, x2-x1), h);
+  });
+  if (waveData && waveData.peaks && waveData.peaks.length) {
+    const peaks = waveData.peaks;
+    const vStart = waveView.start, vEnd = waveViewEnd(), durAll = waveDuration() || vEnd;
+    for (let x=0; x<w; x++) {
+      const t = vStart + (x / w) * (vEnd - vStart);
+      const i = Math.max(0, Math.min(peaks.length - 1, Math.floor(t / durAll * peaks.length)));
+      const [mn,mx] = peaks[i] || [0,0];
+      ctx.fillStyle = 'rgba(167,155,255,.88)';
+      ctx.fillRect(x, mid - mx*amp, 1, Math.max(1,(mx-mn)*amp));
+    }
+  } else {
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.font = '14px system-ui';
+    ctx.fillText(waveData ? 'No waveform data' : 'Loading waveform…', 14, mid-8);
+  }
+  // current line word highlights are in lyrics; draw playhead + drag selection
+  const t = player.currentTime || 0;
+  if (waveDuration()) {
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    ctx.fillRect(timeToWaveX(t), 0, 2, h);
+  }
+  if (waveDrag) {
+    const x1 = timeToWaveX(Math.min(waveDrag.start, waveDrag.current));
+    const x2 = timeToWaveX(Math.max(waveDrag.start, waveDrag.current));
+    ctx.fillStyle = 'rgba(255,176,66,.28)'; ctx.fillRect(x1,0,x2-x1,h);
+    ctx.strokeStyle = 'rgba(255,176,66,.9)'; ctx.strokeRect(x1+.5,.5,x2-x1-1,h-1);
+  }
+  // tick labels: every 30s at 1x, denser when zoomed
+  ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.font = '11px system-ui';
+  const vStart = waveView.start, vEnd = waveViewEnd(), span = vEnd - vStart;
+  if (span > 0) {
+    const step = span > 90 ? 30 : span > 30 ? 10 : span > 10 ? 5 : span > 3 ? 1 : 0.5;
+    for (let s = Math.ceil(vStart / step) * step; s <= vEnd; s += step) {
+      const x = timeToWaveX(s);
+      if (x >= -20 && x <= w + 20) ctx.fillText(fmt(s), x + 3, 14);
+    }
+  }
+}
+function renderCustomChips() {
+  const box = $('customList'); if (!box) return;
+  box.innerHTML = '';
+  customSpans.slice().sort((a,b)=>a.start-b.start).forEach((s, idx) => {
+    const c = document.createElement('span');
+    c.className = 'customchip';
+    c.style.cursor = 'pointer';
+    c.title = 'Click to jump here';
+    c.textContent = `🎨 ${fmt(s.start)}–${fmt(s.end)}`;
+    c.onclick = () => { player.currentTime = s.start; player.play(); };
+    const x = document.createElement('button'); x.textContent = '✕'; x.title = 'Remove this painted mute';
+    x.onclick = (e) => {
+      e.stopPropagation();
+      const pos = customSpans.indexOf(s);
+      if (pos >= 0) customSpans.splice(pos,1);
+      if (job) renderLines(); else { drawWaveform(); renderCustomChips(); scheduleSave(); }
+    };
+    c.appendChild(x); box.appendChild(c);
+  });
+  $('waveInfo').textContent = customSpans.length
+    ? `${customSpans.length} painted mute(s). Drag to add another; click a chip to jump or ✕ to remove.`
+    : 'Drag on the vocals waveform to paint a mute. Click a painted range to seek there.';
+}
+async function loadWaveform() {
+  waveData = null; waveView = {start: 0, zoom: 1};
+  const slider = $('zoomRange'), label = $('zoomVal');
+  if (slider) slider.value = '1';
+  if (label) label.textContent = '1.0×';
+  drawWaveform();
+  try {
+    const r = await fetch('/api/waveform/' + jobId + '?buckets=3000');
+    waveData = await r.json();
+  } catch(e) { waveData = {peaks:[], duration: player.duration||0}; }
+  clampWaveView();
+  drawWaveform();
+}
+function initWavePainter() {
+  const c = $('waveCanvas');
+  const pos = e => ({x: e.clientX, t: waveXToTime(e.clientX)});
+  let pan = null;
+  c.addEventListener('pointerdown', e => {
+    if (!job) return;
+    const panning = e.button === 1 || (e.button === 0 && e.shiftKey && waveView.zoom > 1);
+    if (panning) {
+      pan = {clientX: e.clientX, start: waveView.start};
+      c.style.cursor = 'grabbing';
+      c.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      return;
+    }
+    const p = pos(e);
+    waveDrag = {start: p.t, current: p.t}; waveMoved = false;
+    c.classList.add('dragging');
+    c.setPointerCapture(e.pointerId);
+    drawWaveform();
+  });
+  c.addEventListener('pointermove', e => {
+    if (pan) {
+      const r = c.getBoundingClientRect();
+      const span = waveViewEnd() - waveView.start;
+      waveView.start = pan.start - (e.clientX - pan.clientX) / Math.max(1, r.width) * span;
+      clampWaveView();
+      drawWaveform();
+      return;
+    }
+    if (!waveDrag) return;
+    const p = pos(e);
+    if (Math.abs(p.t - waveDrag.start) > 0.04) waveMoved = true;
+    waveDrag.current = p.t;
+    drawWaveform();
+  });
+  const finish = e => {
+    if (pan) { pan = null; c.style.cursor = ''; return; }
+    if (!waveDrag) return;
+    const p = pos(e);
+    const a = Math.min(waveDrag.start, p.t), b = Math.max(waveDrag.start, p.t);
+    c.classList.remove('dragging');
+    const wasDrag = waveMoved;
+    waveDrag = null;
+    if (wasDrag && b-a >= 0.04) {
+      customSpans.push({start: +a.toFixed(3), end: +b.toFixed(3)});
+      customSpans.sort((x,y)=>x.start-y.start);
+      if (job) renderLines(); else { drawWaveform(); renderCustomChips(); scheduleSave(); }
+      $('waveInfo').textContent = `Painted ${fmt(a)}–${fmt(b)}. Export will mute just the vocals there.`;
+    } else {
+      player.currentTime = a; drawWaveform();
+    }
+    waveMoved = false;
+  };
+  c.addEventListener('pointerup', finish);
+  c.addEventListener('pointercancel', () => { waveDrag=null; pan=null; c.style.cursor=''; c.classList.remove('dragging'); drawWaveform(); });
+  c.addEventListener('wheel', e => {
+    e.preventDefault();
+    const t = waveXToTime(e.clientX);
+    const factor = e.deltaY < 0 ? 1.25 : 1/1.25;
+    setWaveZoom(waveView.zoom * factor, t);
+  }, {passive:false});
+  $('zoomInBtn').onclick = () => setWaveZoom(waveView.zoom * 1.5);
+  $('zoomOutBtn').onclick = () => setWaveZoom(waveView.zoom / 1.5);
+  $('zoomRange').oninput = e => setWaveZoom(parseFloat(e.target.value) || 1);
+  $('zoomResetBtn').onclick = () => { waveView = {start: 0, zoom: 1}; setWaveZoom(1, waveDuration()/2); };
+  $('clearCustomBtn').onclick = () => {
+    customSpans = [];
+    if (job) renderLines(); else { drawWaveform(); renderCustomChips(); scheduleSave(); }
+  };
+  window.addEventListener('resize', drawWaveform);
+}
+
+/* ---------- spacebar play/pause (while reviewing lyrics) ---------- */
+function togglePlayPause() {
+  if (!player.src) return;
+  if (player.paused) player.play(); else player.pause();
+}
+function isTypingContext(el) {
+  if (!el) return false;
+  const tag = (el.tagName || '').toLowerCase();
+  return tag === 'input' || tag === 'textarea' || tag === 'select' || el.isContentEditable;
+}
+document.addEventListener('keydown', e => {
+  if (e.code !== 'Space' && e.key !== ' ') return;
+  if (e.repeat) return;
+  if (isTypingContext(document.activeElement)) return;
+  const ae = document.activeElement;
+  if (ae && ae.tagName === 'BUTTON' && e.target === ae) return;
+  e.preventDefault();
+  togglePlayPause();
+});
+$('spaceHint')?.addEventListener('click', togglePlayPause);
+
+function setPlayerSrc(src) {
+  const t = player.currentTime || 0, wasPlaying = !player.paused;
+  player.src = src;
+  player.addEventListener('loadedmetadata', () => {
+    try { player.currentTime = t; } catch(e) {}
+    if (wasPlaying) player.play();
+  }, {once:true});
+}
+
+/* ---------- cover art ---------- */
+function refreshCoverUI() {
+  const img = $('coverPreview'), rm = $('coverRemoveBtn'), info = $('coverInfo');
+  const has = !!(job && job.cover);
+  if (has) {
+    img.src = '/api/projects/' + jobId + '/cover?v=' + Date.now();
+    img.classList.add('show');
+    rm.hidden = false;
+    info.textContent = 'Cover attached — it will be embedded in the exported MP3.';
+  } else {
+    img.classList.remove('show');
+    rm.hidden = true;
+    img.removeAttribute('src');
+    info.textContent = 'Attached covers are embedded into the exported MP3 (shows in Spotify desktop / local players).';
+  }
+}
+$('coverBtn').onclick = () => $('coverInput').click();
+$('coverInput').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f || !jobId) return;
+  const fd = new FormData(); fd.append('cover', f);
+  const r = await fetch('/api/projects/' + jobId + '/cover', {method:'POST', body: fd});
+  const j = await r.json();
+  if (j.ok) {
+    if (job) job.cover = j.cover;
+    refreshCoverUI();
+    loadLibrary();
+  } else alert('Cover upload failed.');
+  e.target.value = '';
+});
+$('coverRemoveBtn').onclick = async () => {
+  await fetch('/api/projects/' + jobId + '/cover', {method:'DELETE'});
+  if (job) job.cover = null;
+  refreshCoverUI();
+  loadLibrary();
+};
+
+/* ---------- processing flow ---------- */
+async function poll() {
+  const r = await fetch('/api/status/' + jobId);
+  const j = await r.json();
+  const msgs = {
+    downloading: 'Downloading audio from YouTube…',
+    separating: 'Separating vocals / instrumental with UVR on your GPU…',
+    transcribing: 'Transcribing every word with timestamps…',
+    ready: 'Ready! Click the ⚡ Quick-mute button, or tap words yourself.',
+    error: 'Error: ' + (j.error || 'unknown error')
+  };
+  if (j.status === 'transcribing' && j.model_stage) {
+    const stageMsgs = {
+      downloading: `📥 First run: downloading the ${j.whisper_model || 'Whisper'} transcription model (~1.5 GB for medium.en) — keep this tab open, it only happens once…`,
+      loading: `📥 Model downloaded — loading it onto your GPU…`,
+      transcribing: 'Transcribing every word with timestamps…',
+      ready: 'Transcribing every word with timestamps…'
+    };
+    msgs.transcribing = stageMsgs[j.model_stage] || msgs.transcribing;
+  }
+  $('status').classList.toggle('error', j.status === 'error');
+  $('status').innerHTML = (j.status === 'error' ? '⛔ ' : '')
+    + (['downloading','separating','transcribing'].includes(j.status) ? '<span class="spinner"></span>' : '')
+    + (msgs[j.status] || j.status);
+  setStep(j.status);
+  if (j.status === 'ready') {
+    clearInterval(pollTimer); job = j;
+    $('songName').textContent = '🎧 ' + (j.name || '');
+    muted.clear();
+    (j.muted || []).forEach(k => muted.add(k));
+    customSpans = Array.isArray(j.custom_spans) ? j.custom_spans.map(s => ({start:+s.start, end:+s.end})) : [];
+    setPlayerSrc('/api/preview/' + jobId + '/mix');
+    $('playerBar').hidden = false; $('linesCard').hidden = false;
+    $('go').disabled = false;
+    currentLine = -1;
+    clearPhraseSelection(); applyKeys = [];
+    renderLines(); updateQuickBtn(); updateApplyBtn(); loadWaveform(); refreshCoverUI();
+    const modelNote = j.whisper_model ? ` (transcribed with ${j.whisper_model})` : '';
+    const themed = (j.lines || []).reduce((n, l) => n + ((l.themes || []).length ? 1 : 0), 0);
+    $('status').textContent = (themed
+      ? `Ready — ${themed} line(s) carry a theme flag (shirk/sexual/alcohol/violence) for your review. Nothing was auto-muted.`
+      : 'Ready! Click the ⚡ Quick-mute button, or tap words yourself.') + modelNote;
+  } else if (j.status === 'error') {
+    clearInterval(pollTimer); $('go').disabled = false;
+  }
+}
+$('go').onclick = async () => {
+  const file = fileInput.files[0];
+  const url = $('url').value.trim();
+  if (!file && !url) { alert('Drop an audio file, click to browse, or paste a YouTube link.'); return; }
+  $('go').disabled = true; muted.clear(); quickKeys = []; applyKeys = []; clearPhraseSelection(); customSpans = []; waveData = null;
+  $('linesCard').hidden = true; $('playerBar').hidden = true; $('downloadLinks').innerHTML = '';
+  $('quickInfo').hidden = true;
+  const fd = new FormData();
+  if (file) fd.append('file', file);
+  if (url) fd.append('url', url);
+  fd.append('whisper_model', $('whisperModel').value);
+  $('status').classList.remove('error');
+  $('status').innerHTML = '<span class="spinner"></span>Sending to the local processor…';
+  setStep(url && !file ? 'downloading' : 'separating');
+  const r = await fetch('/api/upload', {method:'POST', body: fd});
+  const j = await r.json();
+  jobId = j.job_id;
+  pollTimer = setInterval(poll, 2500); poll();
+};
+
+/* ---------- quick mute ---------- */
+function updateQuickBtn() {
+  const allOn = quickKeys.length && quickKeys.every(k => muted.has(k));
+  $('quickBtn').textContent = allOn
+    ? `↩ Undo quick-mute (${quickKeys.length})`
+    : '⚡ Quick-mute profanity';
+}
+$('quickBtn').onclick = async () => {
+  if (!jobId || !job) return;
+  if (quickKeys.length && quickKeys.every(k => muted.has(k))) {
+    quickKeys.forEach(k => muted.delete(k)); quickKeys = [];
+    $('quickInfo').hidden = true; renderLines(); updateQuickBtn(); return;
+  }
+  $('quickBtn').disabled = true;
+  const r = await fetch('/api/quickmute/' + jobId, {method:'POST'});
+  const j = await r.json();
+  $('quickBtn').disabled = false;
+  if (!j.keys) { alert('Quick-mute failed: ' + (j.error || 'unknown')); return; }
+  quickKeys = j.keys;
+  quickKeys.forEach(k => muted.add(k));
+  const qi = $('quickInfo');
+  qi.hidden = false;
+  qi.innerHTML = j.count
+    ? `⚡ <b>${j.count} word(s) auto-muted</b> (built-in profanity + your list${j.phrase_count ? ` + ${j.phrase_count} phrase word(s)` : ''}) — e.g. ${[...new Set(j.examples)].slice(0,10).join(', ')}. Click any word to unmute it, or mute more by hand, then Export.`
+    : '⚡ No profanity found by the automatic list — mute anything else by clicking words.';
+  renderLines(); updateQuickBtn();
+};
+
+/* ---------- apply my list (personal only) ---------- */
+function personalKeysInJob() {
+  if (!job) return [];
+  const keys = new Set();
+  job.lines.forEach((line, li) => line.words.forEach((w, wi) => {
+    if (isWordListed(w.text)) keys.add(li + ':' + wi);
+  }));
+  phraseKeysInJob().forEach(k => keys.add(k));
+  return [...keys];
+}
+function updateApplyBtn() {
+  const btn = $('applyListBtn'); if (!btn) return;
+  const allOn = applyKeys.length && applyKeys.every(k => muted.has(k));
+  btn.textContent = allOn ? `↩ Undo apply-list (${applyKeys.length})` : '📋 Apply my list';
+}
+$('applyListBtn').onclick = () => {
+  if (!job) return;
+  if (applyKeys.length && applyKeys.every(k => muted.has(k))) {
+    applyKeys.forEach(k => muted.delete(k)); applyKeys = [];
+    $('quickInfo').hidden = true; renderLines(); updateApplyBtn(); return;
+  }
+  applyKeys = personalKeysInJob();
+  applyKeys.forEach(k => muted.add(k));
+  const qi = $('quickInfo'); qi.hidden = false;
+  qi.innerHTML = applyKeys.length
+    ? `📋 <b>${applyKeys.length} word(s) from your list muted</b> (exact + prefixes + phrases only — no built-in profanity added). Click any word to unmute it.`
+    : '📋 Nothing in this song matches your personal list yet — add words/phrases above, or use +list on a lyric.';
+  renderLines(); updateApplyBtn(); updateQuickBtn();
+};
+
+/* ---------- phrase selection bar ---------- */
+$('savePhraseBtn').onclick = async () => {
+  const txt = phraseSelectionText();
+  if (!txt) return;
+  await addPhraseToList(txt);
+  // phrase now saved: refresh listed states and keep selection visible briefly
+  clearPhraseSelection();
+  if (job) renderLines();
+};
+$('clearPhraseBtn').onclick = () => { clearPhraseSelection(); if (job) renderLines(); };
+window.addEventListener('mouseup', () => { window._phraseDrag = null; });
+
+/* ---------- word list panel ---------- */
+let myExact = [], myPrefixes = [], myPhrases = [];
+function cleanListWord(raw) {
+  return (raw || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+function cleanPhrase(raw) {
+  return (raw || '').toLowerCase().match(/[a-z0-9']+/g)?.map(t => t.replace(/[^a-z0-9]/g,'')).filter(Boolean).join(' ') || '';
+}
+function isWordListed(raw) {
+  const w = cleanListWord(raw);
+  if (!w) return false;
+  return myExact.includes(w) || myPrefixes.some(p => w.startsWith(p));
+}
+function phraseKeysInJob() {
+  if (!job || !myPhrases.length) return [];
+  const keys = new Set();
+  const phraseToks = myPhrases.map(p => cleanPhrase(p).split(' ')).filter(a => a.length >= 2);
+  job.lines.forEach((line, li) => {
+    const toks = line.words.map(w => cleanListWord(w.text));
+    phraseToks.forEach(pt => {
+      for (let wi=0; wi<=toks.length-pt.length; wi++) {
+        if (pt.every((t,oi) => toks[wi+oi] === t)) {
+          for (let oi=0; oi<pt.length; oi++) keys.add(li+':'+(wi+oi));
+        }
+      }
+    });
+  });
+  return [...keys];
+}
+async function loadWordList() {
+  const r = await fetch('/api/mylists'); const j = await r.json();
+  myExact = j.exact || []; myPrefixes = j.prefixes || []; myPhrases = j.phrases || [];
+  renderWordChips();
+  if (job) renderLines();
+}
+function renderWordChips() {
+  const box = $('wordChips'); box.innerHTML = '';
+  const mk = (w, prefix) => {
+    const c = document.createElement('span');
+    c.className = 'wchip' + (prefix ? ' prefix' : '');
+    c.title = prefix ? 'Prefix: matches any word starting with this' : 'Exact word';
+    c.textContent = w + (prefix ? '…' : '');
+    const x = document.createElement('button'); x.textContent = '✕';
+    x.onclick = () => {
+      if (prefix) myPrefixes = myPrefixes.filter(p => p !== w);
+      else myExact = myExact.filter(p => p !== w);
+      saveWordList();
+      if (job) renderLines();
+    };
+    c.appendChild(x); box.appendChild(c);
+  };
+  myExact.forEach(w => mk(w, false));
+  myPrefixes.forEach(w => mk(w, true));
+  const pbox = $('phraseChips'); if (pbox) {
+    pbox.innerHTML = '';
+    myPhrases.forEach(ph => {
+      const c = document.createElement('span');
+      c.className = 'wchip phrase'; c.title = 'Phrase rule: mutes this exact word sequence';
+      c.textContent = '“' + ph + '”';
+      const x = document.createElement('button'); x.textContent = '✕';
+      x.onclick = () => { myPhrases = myPhrases.filter(p => p !== ph); saveWordList(); if (job) renderLines(); };
+      c.appendChild(x); pbox.appendChild(c);
+    });
+  }
+  $('listInfo').textContent = (myExact.length + myPrefixes.length + myPhrases.length)
+    ? `${myExact.length} word(s) + ${myPrefixes.length} prefix(es) + ${myPhrases.length} phrase(s) — Quick-mute checks your list plus built-in profanity.`
+    : 'Your list is empty — add words/phrases above, or use +list next to any lyric word.';
+}
+async function saveWordList() {
+  renderWordChips();
+  await fetch('/api/mylists', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({exact: myExact, prefixes: myPrefixes, phrases: myPhrases})});
+}
+async function addWordToList(raw, prefix, options = {}) {
+  const w = cleanListWord(raw);
+  if (!w) return null;
+  if (isWordListed(w)) {
+    if (options.fromLyrics) muteListedWordEverywhere(w);
+    return w;
+  }
+  const arr = prefix ? myPrefixes : myExact;
+  if (!arr.includes(w)) { arr.push(w); arr.sort(); }
+  await saveWordList();
+  if (options.fromLyrics) muteListedWordEverywhere(w);
+  else if (job) renderLines();
+  $('listInfo').textContent = options.fromLyrics
+    ? `Added "${w}" — muted every matching word in this song and saved it for Quick-mute.`
+    : `Added "${w}${prefix?'…' : ''}" — Quick-mute will now catch it in every song.`;
+  return w;
+}
+function muteListedWordEverywhere(raw) {
+  if (!job) return 0;
+  let count = 0;
+  job.lines.forEach((line, li) => line.words.forEach((word, wi) => {
+    if (isWordListed(word.text)) { muted.add(li + ':' + wi); count++; }
+  }));
+  phraseKeysInJob().forEach(k => muted.add(k));
+  renderLines();
+  updateQuickBtn();
+  return count;
+}
+async function addPhraseToList(raw) {
+  const ph = cleanPhrase(raw);
+  if (!ph || !ph.includes(' ')) {
+    $('listInfo').textContent = 'A phrase needs at least two words, e.g. “stupid ass”.';
+    return null;
+  }
+  if (!myPhrases.includes(ph)) { myPhrases.push(ph); myPhrases.sort(); }
+  await saveWordList();
+  if (job) {
+    const n = muteListedWordEverywhere(ph);
+    $('listInfo').textContent = `Added phrase “${ph}” — muted matching occurrences in this song (${n} word-list matches; phrases included).`;
+  } else {
+    $('listInfo').textContent = `Added phrase “${ph}” — Quick-mute will mute matching phrases in every song.`;
+  }
+  return ph;
+}
+async function addWordFromLyrics(raw) {
+  const w = cleanListWord(raw);
+  if (!w || isWordListed(w)) return;
+  await addWordToList(w, false, {fromLyrics: true});
+}
+function addFromInput(prefix) {
+  const v = $('newWord').value;
+  addWordToList(v, prefix);
+  $('newWord').value = ''; $('newWord').focus();
+}
+$('addExactBtn').onclick = () => addFromInput(false);
+$('addPrefixBtn').onclick = () => addFromInput(true);
+$('newWord').addEventListener('keydown', e => { if (e.key === 'Enter') addFromInput(false); });
+$('addPhraseBtn').onclick = () => {
+  addPhraseToList($('newPhrase').value);
+  $('newPhrase').value = ''; $('newPhrase').focus();
+};
+$('newPhrase').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { addPhraseToList($('newPhrase').value); $('newPhrase').value=''; }
+});
+
+/* ---------- auto-save project ---------- */
+let saveTimer = null;
+function scheduleSave() {
+  if (!jobId) return;
+  clearTimeout(saveTimer);
+  $('saveState').textContent = '…';
+  saveTimer = setTimeout(async () => {
+    await fetch('/api/projects/' + jobId + '/save', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({muted: [...muted], custom_spans: customSpans})});
+    $('saveState').textContent = '✓ saved';
+    loadLibrary();
+  }, 600);
+}
+
+/* ---------- library ---------- */
+let libraryProjects = [];
+async function loadLibrary() {
+  const r = await fetch('/api/projects'); const j = await r.json();
+  libraryProjects = j.projects || [];
+  const cnt = $('libraryCount');
+  if (cnt) cnt.textContent = libraryProjects.length
+    ? `(${libraryProjects.length} saved — click to browse)` : '(saved projects — reopen anytime)';
+  renderLibraryRows();
+}
+function renderLibraryRows() {
+  const box = $('library'); box.innerHTML = '';
+  const q = ($('librarySearch')?.value || '').toLowerCase();
+  const list = libraryProjects.filter(p => !q || p.name.toLowerCase().includes(q));
+  if (!libraryProjects.length) {
+    box.innerHTML = '<p class="hint">No saved songs yet — process a song and your mutes save automatically as you edit.</p>';
+    return;
+  }
+  if (!list.length) {
+    box.innerHTML = '<p class="hint">No songs match your filter.</p>';
+    return;
+  }
+  list.forEach(p => {
+    const row = document.createElement('div'); row.className = 'proj';
+    if (p.cover) {
+      const thumb = document.createElement('img');
+      thumb.className = 'pthumb';
+      thumb.src = '/api/projects/' + p.id + '/cover';
+      thumb.alt = 'Cover art';
+      row.appendChild(thumb);
+    }
+    const name = document.createElement('span'); name.className = 'pname'; name.textContent = p.name;
+    const meta = document.createElement('span'); meta.className = 'pmeta';
+    meta.textContent = `🔇 ${p.muted}`;
+    const spacer = document.createElement('span'); spacer.className = 'spacer';
+    const open = document.createElement('button'); open.textContent = 'Open'; open.className = 'small primary';
+    open.onclick = () => openProject(p.id);
+    const del = document.createElement('button'); del.textContent = '🗑'; del.className = 'small ghost';
+    del.title = 'Delete saved project';
+    del.onclick = async () => { await fetch('/api/projects/' + p.id, {method:'DELETE'}); loadLibrary(); };
+    row.append(name, meta, spacer, open, del);
+    box.appendChild(row);
+  });
+}
+$('librarySearch')?.addEventListener('input', renderLibraryRows);
+async function openProject(id) {
+  // stop any in-flight polling (opening a saved song skips processing)
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  jobId = id;
+  const r = await fetch('/api/status/' + id);
+  if (!r.ok) { alert('That saved song could not be loaded.'); return; }
+  const j = await r.json();
+  if (j.status !== 'ready') { alert('That project is not ready yet.'); return; }
+  job = j;
+  $('songName').textContent = '🎧 ' + (j.name || '');
+  $('url').value = ''; fileInput.value = ''; $('dzName').textContent = '';
+  muted.clear(); (j.muted || []).forEach(k => muted.add(k));
+  customSpans = Array.isArray(j.custom_spans) ? j.custom_spans.map(s => ({start:+s.start, end:+s.end})) : [];
+  quickKeys = []; applyKeys = []; clearPhraseSelection();
+  if (j.whisper_model) $('whisperModel').value = j.whisper_model;
+  setPlayerSrc('/api/preview/' + jobId + '/mix');
+  $('playerBar').hidden = false; $('linesCard').hidden = false;
+  $('downloadLinks').innerHTML = ''; $('quickInfo').hidden = true;
+  currentLine = -1;
+  renderLines(); updateQuickBtn(); updateApplyBtn(); loadWaveform(); refreshCoverUI();
+  $('status').textContent = 'Opened saved song — your previous mutes are restored. Edit or Export when ready.';
+  setStep('ready');
+  $('linesCard').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* ---------- preview + export ---------- */
+async function exportClean() {
+  const r = await fetch('/api/export/' + jobId, {method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({spans: currentSpans(), custom_spans: customSpans})});
+  return await r.json();
+}
+$('previewClean').onclick = async () => {
+  $('previewClean').disabled = true;
+  const j = await exportClean();
+  const src = j.mp3 ? '/api/download/' + encodeURIComponent(j.mp3)
+                    : '/api/download/' + encodeURIComponent(j.wav);
+  setPlayerSrc(src); player.play();
+  $('previewClean').disabled = false;
+};
+$('backOrig').onclick = () => setPlayerSrc('/api/preview/' + jobId + '/mix');
+$('exportBtn').onclick = async () => {
+  $('exportBtn').disabled = true; $('exportBtn').textContent = '⏳ Exporting…';
+  const j = await exportClean();
+  $('downloadLinks').innerHTML =
+    `<span class="chip" style="margin-top:8px">✅ Done — ${j.count} span(s) muted${j.has_cover ? ' · 🖼️ cover embedded' : ''}</span><br>` +
+    (j.mp3 ? `<a href="/api/download/${encodeURIComponent(j.mp3)}">⬇ MP3 — cleaned song</a>` : '') +
+    `<a href="/api/download/${encodeURIComponent(j.wav)}">⬇ WAV — best quality</a>`;
+  $('exportBtn').disabled = false; $('exportBtn').textContent = '⬇ Export cleaned song';
+};
+
+/* ---------- setup check (first-run) ---------- */
+async function checkSetup() {
+  try {
+    const r = await fetch('/api/setup'); const s = await r.json();
+    const missing = [];
+    if (!s.uvr_found) missing.push('🎛️ <b>Ultimate Vocal Remover not found</b> — separation needs it. Install UVR 6 (link in README), open it once and download an MDX-Net model in Download Center, then reload this page.');
+    if (!s.ffmpeg_found) missing.push('🎬 <b>ffmpeg not found</b> — MP3 export needs it. Install ffmpeg and add it to PATH, or place `ffmpeg.exe` in this folder (see README).');
+    if (!s.deno_found) missing.push('🦕 <b>Deno not found</b> (optional) — some YouTube links need it. Install from deno.land only if YouTube links fail.');
+    const b = $('setupBanner');
+    if (missing.length) {
+      b.hidden = false;
+      b.innerHTML = '👋 <b>Almost ready — a couple of one-time helpers are missing:</b><br>' + missing.join('<br>');
+    }
+  } catch(e) { /* server older than this page; ignore */ }
+}
+
+/* ---------- init ---------- */
+initWavePainter();
+checkSetup();
+loadWordList();
+loadLibrary();
+</script>
+</body>
+</html>
